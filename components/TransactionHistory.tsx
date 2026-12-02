@@ -1,18 +1,23 @@
 "use client"
 
 import { useWallet } from '@solana/wallet-adapter-react'
-import { Connection, PublicKey, TransactionResponse } from '@solana/web3.js';
-import { MoveDown, MoveUp } from 'lucide-react';
+import { Connection, ParsedTransactionWithMeta, PublicKey, TransactionResponse } from '@solana/web3.js';
 import React, { useEffect, useState } from 'react'
 import { useNetwork } from './networkContext';
+import { fetchTransaction } from '@/services/transactionService';
+import { getDateLabel, shortenAddress } from '@/lib/format';
+import { getTxInfo } from '@/lib/transactions';
+import { IoIosArrowDropdown } from "react-icons/io";
+import { LuArrowDownLeft, LuArrowUpRight } from 'react-icons/lu';
 
 function TransactionHistory() {
 
 const {publicKey} = useWallet();
 const { selectedNetwork } = useNetwork();
-const [transactions, setTransactions] = useState<TransactionResponse[]>([]);
+const [transactions, setTransactions] = useState<ParsedTransactionWithMeta[]>([]);
 const [ error, setError ] = useState(false);
 const [ loading, setLoading] = useState(true);
+const [ openTx, setOpenTx ] = useState<string | null>(null)
 
 useEffect(() => {
    if (!publicKey) return
@@ -21,115 +26,84 @@ useEffect(() => {
    setLoading(true);
    setError(false);
 
-   const fetchTransactions = async () => {
-
-       try {
-        const connection = selectedNetwork === "Mainnet"
-        ? new Connection(process.env.NEXT_PUBLIC_HELIUS_RPC_URL!)
-        : new Connection('https://api.devnet.solana.com');
-    
-        const signatures = await connection.getSignaturesForAddress(publicKey, { limit: 10 });
-
-        const txs = [];
-        for (const sig of signatures) {
-          const tx = await connection.getTransaction(sig.signature, {
-            maxSupportedTransactionVersion: 0
-          });
-          txs.push(tx);
-          await new Promise(resolve => setTimeout(resolve, 100))
-        }    
-
-    //Filtrera transaxtions      
-    const tsxFiltered = txs.filter(
-        (tx): tx is TransactionResponse => tx !== null
-    ).filter(tx => {
-        const accountKeys = tx.transaction.message.accountKeys?.map(k => k.toString());
-        if (!accountKeys) return false;
-
-        const walletIndex = accountKeys.findIndex(k => k === publicKey.toString());
-        const pre = tx.meta?.preBalances[walletIndex] ?? 0;
-        const post = tx.meta?.postBalances[walletIndex] ?? 0;
-        return post - pre !== 0;
-    })
-
-    setTransactions(tsxFiltered);
-    setLoading(false);
-
-   } catch (err) {
-    console.error(err);
-    setError(true);
+   const load = async () => {
+    try {
+      const txs = await fetchTransaction(publicKey, selectedNetwork);
+      setTransactions(txs);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
    }
-  
-   };
-   fetchTransactions();
 
+   load();
 }, [publicKey, selectedNetwork])
- 
-  return (
-    <div>
-      <ul>
-        { error ? (
-          <li className='text-sm text-left pt-2 text-neutral-400'>Something went wrong, <br/> please try again!</li>
-        ) : loading ? (
-      <>
-          {Array.from({ length: 5 }).map((_, i) => (
-              <li key={i} className='card-inside flex justify-between p-2.5 my-1 md:p-3'>
-                  {Array.from({ length: 4 }).map((_, j) => (
-                      <div key={j} className='animate-pulse bg-neutral-300 rounded h-3 w-[50px] dark:bg-[#474745]'/>
-                  ))}
-              </li>
-          ))}
-          </>
-      ) : transactions.length === 0 ? (
-           <li className='text-sm text-left pt-2 text-neutral-400'>No transactions in this wallet</li>
-        ) : (
-        <>
-        {transactions.map((tx, i) => {
-          const accountKeys = tx.transaction.message.accountKeys.map(k => k.toString());
-          const walletIndex = accountKeys.findIndex(k => k === publicKey?.toString());
-          const pre= walletIndex >= 0 ? tx.meta?.preBalances[walletIndex] ?? 0 : 0;
-          const post= walletIndex >= 0 ? tx.meta?.postBalances[walletIndex] ?? 0 : 0;
-          const diff = (post - pre) / 1_000_000_000
 
-          const fee = tx.meta?.fee ?? 0
-          const feeSOL = fee / 1_000_000_000
-          const netAmount = diff - feeSOL
+if (!publicKey) return null;
 
-          const type = netAmount > 0 ? "Deposit" : "Withdraw";
-          const amount = Math.abs(diff).toFixed(4);
-
-          const status = tx.meta?.err === null ? "Completed" : tx.meta?.err ? "Failed" : "Pending"
-
-          const statusColor =
-            status === "Completed"
-              ? "text-emerald-700 dark:text-green-500"
-              : status === "Failed"
-                ? "text-amber-700 dark:text-red-500"
-                : "text-mauve-400";
-
-          const date = tx.blockTime
-          ? new Date(tx.blockTime * 1000).toLocaleDateString()
-          : "Unknown";    
-
-          return (
-          <li key={i} className='card-inside flex justify-between p-2.5 my-1 md:p-3'>
-            <span className="font-light text-[10px] md:text-xs  flex items-center gap-1">
-              { type === "Deposit" ? <MoveUp size={14}/> : <MoveDown size={12}/> }
-              {type}
-            </span>
-            <span className='font-light text-[10px] md:text-xs'>{amount} SOL</span>
-            <span className='font-light text-[10px] md:text-xs' >{date}</span>
-            <span className={`${statusColor} font-light text-[10px] md:text-xs`}>{status}</span>
-          </li>
-          )
-      
-        })}
-        </>
-      )}
-
-      </ul>
-    </div>
-  )
+if (error) {
+  return <p>Something went wrong</p>
 }
+
+if (loading) {
+  return (
+          <ul>
+        {Array.from({ length: 5 }).map((_, i) => (
+          <li key={i} className='card-inside flex justify-between p-2.5 my-1 md:p-3'>
+            {Array.from({ length: 4 }).map((_, j) => (
+              <div key={j} className='animate-pulse bg-neutral-300 rounded h-3 w-[50px] dark:bg-[#474745]' />
+            ))}
+          </li>
+        ))}
+      </ul>
+    );
+}
+
+if (transactions.length === 0) {
+  return <p>No transactions</p>
+}
+
+const dates = [... new Set(transactions.map(tx => getDateLabel(tx.blockTime)))];
+        
+return (
+  <div>
+    {dates.map(date => (
+      <section className='flex flex-col items-start pt-3'>
+       <h3 className='opacity-50'>{date}</h3>
+       <div className='w-full'>
+        {transactions
+        .filter(tx => getDateLabel(tx.blockTime) === date)
+        .map(tx => {
+          const signature = tx.transaction.signatures[0];
+          const {type, amount, counterpart, status} = getTxInfo(tx, publicKey);
+          const isOpen = openTx === signature;
+          return(
+            <div className='transaction-card flex justify-between items-center w-full px-2 py-2 my-2'>
+              <div className='flex items-center'>
+                <span className='flex items-center justify-center h-10 w-10'>{type === "Withdraw" ? <LuArrowUpRight/> : <LuArrowDownLeft/>}</span>
+                <span className='bg-transparent text-left'>
+                  <p className='text-xs font-bold'>{type}</p>
+                  <p className='text-xs opacity-50'>{counterpart ? shortenAddress(counterpart) : "Program interaction"}</p>
+                </span>
+              </div>
+
+            <div className='flex gap-2'>
+              <p>{amount}</p>
+              <button onClick={() => setOpenTx(isOpen ? null : signature)}><IoIosArrowDropdown className={`h-5 w-5 fill-[var] ${openTx ? "rotate-180" : "rotate-0" }`}/></button>
+            </div>
+            </div>
+          )
+        })
+        }
+       </div>
+      </section>
+    ))}
+  </div>
+);
+}
+
+      
+      
 
 export default TransactionHistory
