@@ -1,21 +1,73 @@
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
-    const { searchParams } = new URL(request.url);
-    const address = searchParams.get('address');
-    const network = searchParams.get('network');
+    try{
+    // Steg 2: Läs ut address och network från URL:en
+    const url = new URL(request.url);
+    const address = url.searchParams.get("address");
+    const network = url.searchParams.get("network");
+
+    // Steg 3: Läs API-nyckeln från miljövariabler
     const apiKey = process.env.HELIUS_API_KEY;
 
-    const baseUrl = network === 'Mainnet'
-    ? 'https://api.helius.xyz'
-    : 'https://api.helius.xyz';
+    // Steg 4: Kontrollera input och avbryt tidigt om något saknas
+    if (!address) {
+        return NextResponse.json( { error: "address missing" }, { status: 400 })
+    }
 
-    const clusterParam = network === 'Mainnet' ? '' : '&cluster=devnet';
+    // Nästa: steg 5, välj URL beroende på nätverk
+   const rpcUrl = network === "Mainnet"
+   ? `https://mainnet.helius-rpc.com/?api-key=${apiKey}`
+   : `https://devnet.helius-rpc.com/?api-key=${apiKey}`;
 
-    const response = await fetch (
-         `https://api.helius.xyz/v0/addresses/${address}/balances?api-key=${apiKey}${clusterParam}`
-    );
+    const response = await fetch(rpcUrl, {
+        headers: {"Content-Type": "application/json" },
+        method: "POST",
+        body: JSON.stringify({
+            jsonrpc: "2.0",
+            id: "tokens",
+            method: "getAssetsByOwner",
+            params: {
+                ownerAddress: address,
+                page: 1,
+                limit: 100,
+                displayOptions: {
+                    showNativeBalance: true,
+                    showFungible: true,
+                },
+            },
+        })
+    })
+
+    if (!response.ok) {
+        throw new Error(`Helius error ${response.status}`)
+    }
 
     const data = await response.json();
-    return NextResponse.json(data)
+
+    const sol = {
+        mint: "So11111111111111111111111111111111111111112",
+        name: "Solana",
+        symbol: "SOL",
+        amount: data.result.nativeBalance.lamports / 1_000_000_000,
+        price:  data.result.nativeBalance.price_per_sol ?? null,
+    }
+
+    const tokens = data.result.items
+    .filter((item: any) => item.interface === "FungibleToken" || item.interface === "FungibleAsset")
+    .map((item: any) => ({
+        mint: item.id,
+        name: item.content?.metadata?.name,
+        symbol: item.content?.metadata?.symbol,
+        amount: item.token_info.balance / 10 ** item.token_info.decimals,
+        price: item.token_info?.price_info?.price_per_token ?? null,
+    }))
+
+    const assets = [sol, tokens];
+
+    return NextResponse.json(assets);
+    } catch (err) {
+        console.error("API /tokens error: ", err);
+        return NextResponse.json({ error: "Error fetching tokens"}, { status : 500 });
+    }
 }
