@@ -1,20 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
+      try{
+        const url = new URL(request.url);
+        const ids = url.searchParams.get("ids");
 
-    const { searchParams } = new URL(request.url);
-    const mint = searchParams.get('mint');
-    const apiKey = process.env.JUPITER_API_KEY;
+        if (!ids) {
+          return NextResponse.json({ error: "Ids is missing"}, { status: 400})
+        }
 
-    const response = await fetch(
-    `https://api.jup.ag/price/v3/price?ids=${mint}`,
-    {
-      headers: {
-        'x-api-key': apiKey!
+        const priceUrl = `https://api.jup.ag/price/v3/?ids=${ids}`
+
+        const response = await fetch(priceUrl);
+
+        if (!response.ok) {
+           throw new Error(`Jupiter response failed: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        console.log("Data: ", data);
+        return NextResponse.json(data);
+      } catch(err) {
+        console.error("API /price error: ", err);
+        return NextResponse.json({ error: "Error fetching price" }, { status: 500 })
       }
-    }
-  );
 
-    const data = await response.json();
-    return NextResponse.json(data)
 }
