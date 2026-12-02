@@ -1,24 +1,20 @@
-export async function fetchSolPrice() {
-  try {
-        const response = await fetch(
-            "https://api.binance.us/api/v3/ticker/price?symbol=SOLUSDT"
-        )
 
-        if (!response.ok) {
-            throw new Error("Failed to fetch SOL price")
-        }
+export async function fetchPrices(mintAddresses) {
+   const ids = mintAddresses.join(",")
 
-        const data= await response.json();
-        return parseFloat(data.price)
-    } catch (error) {
-        console.error("price fetch error:", error)
-        return null
+    const response = await fetch(`/api/price?ids=${ids}`);
+
+    if (!response.ok) {
+        throw new Error(`Error fetchPrices: ${response.status}`);
     }
+
+    const data = await response.json();
+    return data;
 }
 
 //Jupiter fetch token price
-export const fetchTokenPrice = async (mintAddress) => {
-  const response = await fetch(`/api/price?mint=${mintAddress}`);
+export const fetchTokenPrice = async (mintAddresses) => {
+  const response = await fetch(`/api/price?mint=${mintAddresses}`);
   const data = await response.json();
-  return data[mintAddress];
+  return data[mintAddresses];
 };
