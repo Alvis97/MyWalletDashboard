@@ -40,9 +40,9 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background: radial-gradient(
-    ellipse 70% 45% at 40% 27%,
-    rgb(124 58 237 / 0.35),
-    transparent 70%
+    ellipse 50% 50% at 50% 50%,
+    rgb(124 58 237 / 0.25),
+    transparent 100%
   );
 }
 
@@ -53,6 +53,15 @@ body::before {
     letter-spacing: 0.15rem;
     @apply my-1 text-3xl 
     font-black;
+  }
+}
+
+@layer base {
+  h3 {
+    font-family: var(--font-manrope);
+    color: var(--foreground);
+    @apply text-xs 
+    font-bold;
   }
 }
 h2,h3,h4{
@@ -116,6 +125,16 @@ border: 1px solid rgba(153, 153, 153, 0.27);
 border-radius: 14px;
   }
 }
+
+@layer components{
+  .transaction-card {
+  box-sizing: border-box;
+  border: 1px solid rgba(153, 153, 153, 0.27);
+  border-radius: 100px;
+  }
+}
+
+
 
 @layer components {
   .card-base {

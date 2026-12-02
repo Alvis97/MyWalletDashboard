@@ -8,11 +8,11 @@ import NFTcard from './NFTcard';
 import { useWallet } from '@solana/wallet-adapter-react';
 
 function Carusell() {
-const [currentCard, setCurrentCard] = useState<"Amount" | "Tokens" | "NFT">("Amount");
+const [currentCard, setCurrentCard] = useState<"Home" | "Tokens" | "Activity" | "NFT">("Home");
 const scrollRef = useRef<HTMLDivElement>(null);
 const { publicKey } = useWallet();
 
-const cardOrder: ("Amount" | "Tokens" | "NFT")[] = ["Amount", "Tokens", "NFT"];
+const cardOrder: ("Home" | "Tokens" | "Activity" | "NFT")[] = ["Home", "Tokens", "Activity", "NFT"];
 
 useEffect(() => {
 const container = scrollRef.current;
@@ -45,7 +45,7 @@ if (!publicKey) {
         snap-x snap-mandatory
         p-4
         pt-5
-        pb-7
+        pb-3
         gap-9
         md:p-10
         md:pt-5
@@ -54,7 +54,7 @@ if (!publicKey) {
 
             <div
             className='
-            min-w-full h-full p-0 text-center
+            flex flex-col flex-1 min-w-full h-full p-0 text-center
             md:p-4
             '>
               <WalletInfoCard/>
@@ -69,6 +69,11 @@ if (!publicKey) {
             </div>
 
             <div
+            className='min-w-full h-full p-0 text-center'>
+              <p>Activity</p>
+            </div>
+
+            <div
             className='
             min-w-full h-full p-0 text-center
             md:p-4
@@ -79,23 +84,29 @@ if (!publicKey) {
         </div>
         
         <div
-        className='card-base w-[170px] mx-auto mb-2 flex justify-between items-center p-3 rounded-full
+        className='glass-card gap-3 mx-auto flex justify-between items-center p-3
         md:mb-6 md:p-4 md:w-[200px]'>
             <button 
-            onClick={() => setCurrentCard("Amount")}
-            className={`transition-all duration-200' ${ currentCard === "Amount" ? "scale-125 opacity-100" : "opacity-40" }`}
+            onClick={() => setCurrentCard("Home")}
+            className={`btn-square h-12 w-12 p-2  transition duration-200' ${ currentCard === "Home" ? "opacity-100" : "opacity-40" }`}
             >
               <Wallet/>
             </button>
             <button 
             onClick={() => setCurrentCard("Tokens")}
-            className={`transition-all duration-200' ${ currentCard === "Tokens" ? "scale-125 opacity-100" : "opacity-40" }`}
+            className={`btn-square h-12 w-12 transition duration-200' ${ currentCard === "Tokens" ? "opacity-100" : "opacity-40" }`}
             >
               <Coins/>
             </button>
             <button 
+            onClick={() => setCurrentCard("Activity")}
+            className={`btn-square h-12 w-12 transition duration-200' ${ currentCard === "Activity" ? "opacity-100" : "opacity-40" }`}
+            >
+              <Image/>
+            </button>
+                    <button 
             onClick={() => setCurrentCard("NFT")}
-            className={`transition-all duration-200' ${ currentCard === "NFT" ? "scale-125 opacity-100" : "opacity-40" }`}
+            className={`btn-square h-12 w-12 transition-all duration-200' ${ currentCard === "NFT" ? "opacity-100" : "opacity-40" }`}
             >
               <Image/>
             </button>
