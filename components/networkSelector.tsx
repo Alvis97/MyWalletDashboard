@@ -7,7 +7,7 @@ import { GoDotFill } from "react-icons/go";
 
 function NetworkSelector() {
     const [open, setOpen]=useState(false);
-    const { selectedNetwork, setSelectedNetwork } = useNetwork()
+    const { selectedNetwork, setSelectedNetwork } = useNetwork();
   return (
        <div className='content-center mx-4'>
         <button

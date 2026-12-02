@@ -1,6 +1,6 @@
 "use client"
 
-import React, { ReactNode, useMemo } from 'react'
+import React, { ReactNode, useEffect, useMemo } from 'react'
 import { useNetwork } from './networkContext'
 import { clusterApiUrl } from '@solana/web3.js';
 import { PhantomWalletAdapter } from '@solana/wallet-adapter-wallets';
@@ -23,10 +23,12 @@ export default function Providers({ children } : { children: ReactNode}) {
     : clusterApiUrl(network)
     , [network])
     const wallets = useMemo(() => [new PhantomWalletAdapter()], [network])
+    
+useEffect(() => {
+  console.log("Providers MOUNTED");
+  return () => console.log("Providers UNMOUNTED");
+}, []);
 
-    console.log("network: ", network)
-    console.log("selected network: ", selectedNetwork)
-    console.log("endpoint:", endpoint);
   return (
     <ConnectionProvider endpoint={endpoint}>
         <WalletProvider wallets={wallets}>
