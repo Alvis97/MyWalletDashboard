@@ -11,3 +11,8 @@ export function getConnection(network: string) {
 
     return connections[network];
 } 
+
+export function getSolscan(signature: string, network: string) {
+    const cluster = network === "Mainnet" ? "" : "?cluster=devnet";
+    return `https://explorer.solana.com/tx/${signature}${cluster}`;
+}

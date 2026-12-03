@@ -130,7 +130,6 @@ border-radius: 14px;
   .transaction-card {
   box-sizing: border-box;
   border: 1px solid rgba(153, 153, 153, 0.27);
-  border-radius: 100px;
   }
 }
 
