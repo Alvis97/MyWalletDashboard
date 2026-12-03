@@ -7,8 +7,11 @@ import { useNetwork } from './networkContext';
 import { fetchTransaction } from '@/services/transactionService';
 import { getDateLabel, shortenAddress } from '@/lib/format';
 import { getTxInfo } from '@/lib/transactions';
-import { IoIosArrowDropdown } from "react-icons/io";
+import { IoIosArrowDropdown, IoMdCopy } from "react-icons/io";
 import { LuArrowDownLeft, LuArrowUpRight } from 'react-icons/lu';
+import { MdOpenInNew } from 'react-icons/md';
+import { getSolscan } from '@/lib/solana';
+import { copyText } from '@/lib/clipboard';
 
 function TransactionHistory() {
 
@@ -17,7 +20,14 @@ const { selectedNetwork } = useNetwork();
 const [transactions, setTransactions] = useState<ParsedTransactionWithMeta[]>([]);
 const [ error, setError ] = useState(false);
 const [ loading, setLoading] = useState(true);
-const [ openTx, setOpenTx ] = useState<string | null>(null)
+const [ openTx, setOpenTx ] = useState<string | null>(null);
+const [ copiedTx, setCopiedTx ] = useState<string | null>(null);
+
+const handleCopy = async (signature: string) => {
+    await copyText(signature);
+    setCopiedTx(signature);
+    setTimeout(() => setCopiedTx(null), 2000);
+}
 
 useEffect(() => {
    if (!publicKey) return
@@ -88,10 +98,6 @@ return (
                 </span>
               </div>
 
-            <div className='flex gap-2'>
-              <p>{amount}</p>
-              <button onClick={() => setOpenTx(isOpen ? null : signature)}><IoIosArrowDropdown className={`h-5 w-5 fill-[var] ${openTx ? "rotate-180" : "rotate-0" }`}/></button>
-            </div>
             </div>
           )
         })
