@@ -18,6 +18,7 @@ export function getTxInfo(tx: ParsedTransactionWithMeta, publicKey: PublicKey){
     const preBal = walletIndex >= 0 ? tx.meta?.preBalances[walletIndex] ?? 0 : 0;
     const postBal = walletIndex >= 0 ? tx.meta?.postBalances[walletIndex] ?? 0 : 0;
     const diffBal = (postBal - preBal) / 1_000_000_000;
+    const accountKeys = tx.transaction.message.accountKeys.map(k => k.pubkey.toString());
 
     const failed =!!tx.meta?.err;
 
