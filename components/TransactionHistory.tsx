@@ -96,8 +96,15 @@ return (
                   <p className='text-xs font-bold'>{type}</p>
                   <p className='text-xs opacity-50'>{counterpart ? shortenAddress(counterpart) : "Program interaction"}</p>
                 </span>
+            <div className={`transaction-card px-2 py-2 my-2 rounded-2xl transition-all duration-100`}>
+                    <IoIosArrowDropdown className={`h-5 w-5 fill-[var] transition-transform duration-300 ${isOpen ? "rotate-180" : "rotate-0" }`}/>
               </div>
 
+                className={`grid transition-all duration-300 
+                  ${isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}
+                  `}>
+                    <div className='overflow-hidden flex flex-col gap-1'>
+                      <div className='flex justify-between items-center pt-2'>
             </div>
           )
         })
