@@ -1,4 +1,3 @@
-import { sign } from "crypto";
 
 export async function copyText(text: string) {
     try{

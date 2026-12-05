@@ -7,7 +7,7 @@ import { fetchTransaction, fetchTokens, fetchTokenPrice } from '../services/toke
 import TokenList from './TokenList';
 import { useNetwork } from './networkContext';
 import { VscSettings } from 'react-icons/vsc';
-import { FaSquare } from 'react-icons/fa';
+import { FaCircle, FaSquare } from 'react-icons/fa';
 import { IoSearch } from 'react-icons/io5';
 import Tokens from './TokenRow';
 import TokenRow from './TokenRow';
@@ -24,6 +24,7 @@ function TokenCard() {
   const [ tokens, setTokens ] = useState<Asset[]>([]);
   const [ prices, setPrices ] = useState({});
   const [ search, setSearch] = useState("");
+  const [ hideSmallTokens, setHideSmallTokens ] = useState(false);
 
   const address = publicKey?.toBase58();
 
@@ -72,6 +73,9 @@ function TokenCard() {
   const total = getTotal(withPrices);
   const change = getChange(withPrices);
    
+     const visibleTokens = hideSmallTokens
+     ? withPrices.filter(token => (token.value ?? 0) >= 1)
+     : withPrices;
 
   return (
     <div className='flex flex-col  h-full min-h-0 p-3 md:p-5'>
@@ -114,7 +118,7 @@ function TokenCard() {
       <div className='glass-card w-full h-fit p-4 mt-4 mb-2'>
         <div className='overscroll-auto flex flex-col'>
           {/* tokens (component) */}
-          {withPrices.map(asset => (
+          {visibleTokens.map(asset => (
           <TokenRow 
           key={asset.mint}
           symbol={asset.symbol ?? ""}
@@ -131,7 +135,10 @@ function TokenCard() {
 
       <div className='flex justify-between'>
         <p>Hide small balances</p>
-        <button>Toggle</button>
+        <button onClick={() => setHideSmallTokens(!hideSmallTokens)}
+          className={` ${!hideSmallTokens ? "bg-[var(--purple)]/5" : "none"} glass-card relative w-12 h-7 transform-all duration-300 rounded-full`}>
+            <FaCircle className={`${hideSmallTokens ? "-translate-x-5" : "transalte-x-0"} top-1/2 -translate-y-1/2 right-1 transition-transform duration-300 fill-[var(--purple)] absolute`} />
+        </button>
       </div>
 
      </div>

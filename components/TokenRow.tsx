@@ -11,7 +11,7 @@ type TokenRowProps = {
 
 function TokenRow({ symbol, name, amount, price, value, change24h}: TokenRowProps) {
 
-    if (name === "Unknown" && value === 0) return;
+    
 
   return (
     // Map igenom och printa Tokens
