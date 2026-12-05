@@ -17,7 +17,7 @@ type Props = {
   error: boolean
 }
 
-function TokenList({ tokens, loading, error }: Props) {
+function TokenList({ tokens, loading, error }: Props ) {
   return (
     <ul className='flex-1 min-h-0 overflow-y-auto'>
         { error ? (
@@ -37,7 +37,7 @@ function TokenList({ tokens, loading, error }: Props) {
                 const holdings = token.amount / 10 ** token.decimals
                 const value = holdings * token.usdPrice
                 return (
-                    <li key={index} className='card-inside flex justify-between p-3 my-1 text-[10px] md:text-xs'>
+                    <li key={index} className='card-inside w-full flex justify-between p-3 my-1 text-[10px] md:text-xs'>
                         <span className='font-extralight'>{index + 1}</span>
                         <span>{token.mint?.slice(0, 6)}...</span>
                         <span className='font-extralight'>${token.usdPrice.toFixed(4)}</span>

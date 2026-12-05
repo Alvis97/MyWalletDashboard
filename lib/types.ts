@@ -6,3 +6,4 @@ export type Asset = {
         amount: number;
         price?: number | null;
 }
+

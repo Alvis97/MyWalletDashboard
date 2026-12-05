@@ -2,18 +2,139 @@
 
 import { useWallet } from '@solana/wallet-adapter-react'
 import { Coins, Ticket } from 'lucide-react'
-import React, { useEffect, useState } from 'react'
+import React, { use, useEffect, useState } from 'react'
 import { fetchTransaction, fetchTokens, fetchTokenPrice } from '../services/tokenService';
 import TokenList from './TokenList';
 import { useNetwork } from './networkContext';
+import { VscSettings } from 'react-icons/vsc';
+import { FaSquare } from 'react-icons/fa';
+import { IoSearch } from 'react-icons/io5';
+import Tokens from './TokenRow';
+import TokenRow from './TokenRow';
+import { fetchPrices } from '@/services/priceService';
+import { Asset } from '@/lib/types';
+import { addPrices, getChange, getTotal } from '@/lib/portfolio';
 
 function TokenCard() {
+
+  const { publicKey } = useWallet();
+  const { selectedNetwork } = useNetwork();
+  const [ loading, setLoading ] = useState(true);
+  const [ error, setError ] = useState(false);
+  const [ tokens, setTokens ] = useState<Asset[]>([]);
+  const [ prices, setPrices ] = useState({});
+  const [ search, setSearch] = useState("");
+
+  const address = publicKey?.toBase58();
+
+  useEffect(() => {
+
+    if (!address) return;
+
+    let ignore = false;
+
+    const load = async () => {
+      try{
+        setLoading(true);
+        setError(false)
+
+        //hämta tokens
+        const tokensData = await fetchTokens(address, selectedNetwork);
+
+        //Plocka ut alla mint-adresser
+        const mint = tokensData.map(asset => asset.mint);
+
+        //Hämta priser för dom
+        const priceData = await fetchPrices(mint);
+
+        //spara men bara om priset är gammalt
+        if(!ignore) {
+          setTokens(tokensData);
+          setPrices(priceData);
+        }
+
+      } catch(err) {
+        if (!ignore) setError(true);
+
+      } finally {
+        if (!ignore) setLoading(false)
+      }
+    }
+
+    load()
+
+    return () => {
+      ignore = true;
+    };
+  }, [address, selectedNetwork])
+
+  const withPrices = addPrices(tokens, prices);
+  const total = getTotal(withPrices);
+  const change = getChange(withPrices);
    
 
   return (
-    <div className='flex flex-col justify-between h-full min-h-0 p-3 md:p-5'>
-     <h3>Tokens</h3>
-    </div>
+    <div className='flex flex-col  h-full min-h-0 p-3 md:p-5'>
+        
+      <div className='flex  flex-col items-start w-full'>
+        <h1>Tokens</h1>
+        <div className='flex w-full justify-between items-center'>
+          <div className='flex gap-2'>
+          <p>Assets</p>
+          ·
+          <p>$12345</p>
+          </div>
+          <button><VscSettings className='fill-[var(--purple)]' /></button>
+        </div>
+      </div>
+
+      <div className="relative my-2 w-full">
+      <IoSearch className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-50 pointer-events-none" />
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search tokens..."
+          aria-label="Search tokens"
+          className="glass-card w-full py-2 pl-9 pr-4 text-sm  focus:border-[var(--purple)]"
+        />
+      </div>
+
+      <div className='flex gap-4'>
+        <div className='flex item-center gap-2'>
+          <FaSquare />
+          <p>SOL: ...%</p>
+        </div>
+        <div className='flex item-center gap-2'>     
+          <FaSquare />
+          <p>USD: ...%</p>
+        </div>
+      </div>
+
+      <div className='glass-card w-full h-fit p-4 mt-4 mb-2'>
+        <div className='overscroll-auto flex flex-col'>
+          {/* tokens (component) */}
+          {withPrices.map(asset => (
+          <TokenRow 
+          key={asset.mint}
+          symbol={asset.symbol ?? ""}
+           name={asset.name ?? "Unknown"} 
+           amount={asset.amount} 
+           price={asset.price} 
+           value={asset.value} 
+           change24h={asset.change24h}
+           />
+          ))}
+       
+        </div>
+      </div>
+
+      <div className='flex justify-between'>
+        <p>Hide small balances</p>
+        <button>Toggle</button>
+      </div>
+
+     </div>
   )
 }
 

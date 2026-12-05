@@ -8,6 +8,7 @@
   --red: #db555a;
   --orange: #ffa600;
   --hoverColor: #a782c610;
+  --spanColor: #ffffff25;
 }
 
 @theme inline {
@@ -18,6 +19,7 @@
   --color-red: var(--red);
   --color-orange: var(--orange);
   --color-hoverColor: var(--hoverColor);
+  --color-spanColor: var(--spanColor);
   --font-sans: var(--font-inter);
   --font-display: var(--font-manrope);
 }
@@ -79,7 +81,6 @@ h2,h3,h4{
 
 @layer base{
   span{
-  background-color: rgba(255, 255, 255, 0.146);
   padding: 4px 7px;
   border-radius: 50px;
    @apply inset-shadow-sm
