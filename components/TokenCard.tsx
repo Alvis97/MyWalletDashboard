@@ -77,6 +77,10 @@ function TokenCard() {
      ? withPrices.filter(token => (token.value ?? 0) >= 1)
      : withPrices;
 
+     const filteredSearch = visibleTokens.filter(token => 
+      token.name?.toLowerCase().includes(search.toLowerCase())
+     )
+
   return (
     <div className='flex flex-col  h-full min-h-0 p-3 md:p-5'>
         
@@ -88,7 +92,7 @@ function TokenCard() {
           ·
           <p>$12345</p>
           </div>
-          <button><VscSettings className='fill-[var(--purple)]' /></button>
+          <button><VscSettings className='fill-[var(--purple)] h-5 w-5'/></button>
         </div>
       </div>
 
@@ -100,9 +104,15 @@ function TokenCard() {
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search tokens..."
           aria-label="Search tokens"
-          className="glass-card w-full py-2 pl-9 pr-4 text-sm  focus:border-[var(--purple)]"
+          className="glass-card w-full py-2 pl-9 pr-4 text-sm focus:border-[var(--purple)]"
         />
       </div>
+
+      <div className='w-full flex flex-col gap-2'> 
+        <div className='glass-card flex gap-1 w-[100%] h-5'>
+          <div className='bg-sky-500 w-[50%] h-5'></div>
+          <div className='bg-sky-900 w-[50%] h-5'></div>
+        </div>
 
       <div className='flex gap-4'>
         <div className='flex item-center gap-2'>
@@ -114,11 +124,12 @@ function TokenCard() {
           <p>USD: ...%</p>
         </div>
       </div>
+      </div>
 
       <div className='glass-card w-full h-fit p-4 mt-4 mb-2'>
         <div className='overscroll-auto flex flex-col'>
           {/* tokens (component) */}
-          {visibleTokens.map(asset => (
+          {filteredSearch.map(asset => (
           <TokenRow 
           key={asset.mint}
           symbol={asset.symbol ?? ""}
