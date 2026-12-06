@@ -63,11 +63,13 @@ export async function GET(request: NextRequest) {
         price: item.token_info?.price_info?.price_per_token ?? null,
     }))
 
-    const assets = [sol, tokens];
+    const assets = [sol, ...tokens];
 
     return NextResponse.json(assets);
     } catch (err) {
-        console.error("API /tokens error: ", err);
-        return NextResponse.json({ error: "Error fetching tokens"}, { status : 500 });
+        console.error("API /tokens error:", err);
+        return NextResponse.json(
+            { error: err instanceof Error ? err.message : "Unknown error"},
+            { status : 500 });
     }
 }
