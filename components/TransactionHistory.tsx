@@ -91,7 +91,7 @@ return (
           const {type, amount, otherAddress, status, transactionFee} = getTxInfo(tx, publicKey);
           const isOpen = openTx === signature;
           return(
-            <div className={`transaction-card px-2 py-2 my-2 rounded-2xl transition-all duration-100`}>
+            <div key={signature} className={`transaction-card px-2 py-2 my-2 rounded-2xl transition-all duration-100`}>
               <div className='flex justify-between items-center w-full'>
                 <div className='flex items-center'>
                   <span className='flex items-center justify-center h-10 w-10'>{type === "Withdraw" ? <LuArrowUpRight/> : <LuArrowDownLeft/>}</span>
