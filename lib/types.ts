@@ -5,5 +5,7 @@ export type Asset = {
         image?: string | null;
         amount: number;
         price?: number | null;
+        totalValue: number | null;
+        currency: "USD";
 }
 

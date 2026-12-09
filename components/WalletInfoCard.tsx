@@ -20,7 +20,7 @@ function WalletInfoCard() {
     const [loading, setLoading] = useState(true);
     const [ error, setError ] = useState(false);
 
-
+    
 
     const address = publicKey?.toBase58();
 
@@ -41,8 +41,6 @@ function WalletInfoCard() {
 
               //Plocka ut alla mint-addresser
                 const mints = assetsData.map(asset => asset.mint);
-
-                console.log("assetsData:", assetsData);
 
               //Hämta priser för dom
                 const priceData = await fetchPrices(mints);

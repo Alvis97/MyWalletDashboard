@@ -1,3 +1,4 @@
+import { Currency } from "lucide-react";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
@@ -45,25 +46,40 @@ export async function GET(request: NextRequest) {
 
     const data = await response.json();
 
+    const native = data.result.nativeBalance;
+    const solAmount = native ? native.lamports / 1_000_000_000 : 0;
+    const solPrice = native?.price_per_sol ?? null;
+
     const sol = {
         mint: "So11111111111111111111111111111111111111112",
         name: "Solana",
         symbol: "SOL",
         amount: data.result.nativeBalance.lamports / 1_000_000_000,
         price:  data.result.nativeBalance.price_per_sol ?? null,
+        totalValue: solPrice != null ? solAmount * solPrice : null, //total value of token (token x amount)
+        currency: solPrice != null ? "USDC" : null,
     }
 
     const tokens = data.result.items
     .filter((item: any) => item.interface === "FungibleToken" || item.interface === "FungibleAsset")
-    .map((item: any) => ({
+    .map((item: any) => {
+        const info = item.token_info;
+        const amount = info ? info.balance / 10 ** info.decimals : 0;
+        const price = info?.price_info?.price_per_token ?? null
+
+        return {
         mint: item.id,
         name: item.content?.metadata?.name,
-        symbol: item.content?.metadata?.symbol,
-        amount: item.token_info.balance / 10 ** item.token_info.decimals,
-        price: item.token_info?.price_info?.price_per_token ?? null,
-    }))
+        symbol: item.content?.metadata?.symbol ?? info?.symbol,
+        amount,
+        price,
+        totalValue: price != null ? amount * price : null, //total value of token (token x amount)
+        currency: info?.price_Info?.currency ?? null,
+    }})
 
     const assets = [sol, ...tokens];
+
+    console.log("API tokens:", tokens)
 
     return NextResponse.json(assets);
     } catch (err) {
