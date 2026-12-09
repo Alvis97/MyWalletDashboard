@@ -40,6 +40,7 @@ useEffect(() => {
     try {
       const txs = await fetchTransaction(publicKey, selectedNetwork);
       setTransactions(txs);
+      console.log("transaction resp: ", transactions[0]);
     } catch (err) {
       console.error(err);
     } finally {
@@ -79,7 +80,7 @@ const dates = [... new Set(transactions.map(tx => getDateLabel(tx.blockTime)))];
 return (
   <div>
     {dates.map(date => (
-      <section className='flex flex-col items-start pt-3'>
+      <section key={date} className='flex flex-col items-start pt-3'>
        <h3 className='opacity-50'>{date}</h3>
        <div className='w-full'>
         {transactions
