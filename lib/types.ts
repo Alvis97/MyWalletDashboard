@@ -6,6 +6,5 @@ export type Asset = {
         amount: number;
         price?: number | null;
         totalValue: number | null;
-        currency: "USD";
 }
 

@@ -1,15 +1,11 @@
 "use client"
 
 import { useWallet } from '@solana/wallet-adapter-react'
-import { Coins, Ticket } from 'lucide-react'
 import React, { use, useEffect, useState } from 'react'
-import { fetchTransaction, fetchTokens, fetchTokenPrice } from '../services/tokenService';
-import TokenList from './TokenList';
 import { useNetwork } from './networkContext';
 import { VscSettings } from 'react-icons/vsc';
 import { FaCircle, FaSquare } from 'react-icons/fa';
 import { IoSearch } from 'react-icons/io5';
-import Tokens from './TokenRow';
 import TokenRow from './TokenRow';
 import { fetchPrices } from '@/services/priceService';
 import { Asset } from '@/lib/types';

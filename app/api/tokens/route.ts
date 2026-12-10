@@ -57,7 +57,6 @@ export async function GET(request: NextRequest) {
         amount: data.result.nativeBalance.lamports / 1_000_000_000,
         price:  data.result.nativeBalance.price_per_sol ?? null,
         totalValue: solPrice != null ? solAmount * solPrice : null, //total value of token (token x amount)
-        currency: solPrice != null ? "USDC" : null,
     }
 
     const tokens = data.result.items
@@ -74,12 +73,9 @@ export async function GET(request: NextRequest) {
         amount,
         price,
         totalValue: price != null ? amount * price : null, //total value of token (token x amount)
-        currency: info?.price_Info?.currency ?? null,
     }})
 
     const assets = [sol, ...tokens];
-
-    console.log("API tokens:", tokens)
 
     return NextResponse.json(assets);
     } catch (err) {
