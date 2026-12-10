@@ -9,8 +9,15 @@ type TokenRowProps = {
     change24h: number | null;
 };
 
+function TokenRow({ symbol, name, amount, price, totalValue, change24h}: TokenRowProps) {
 
-console.log("TotalValue: ", totalValue);
+function TokenIcon({symbol}: {symbol: string}) {
+    if (symbol === "SOL") return <img src="/solanaLogoMark (1).svg" alt="SOL" className='h-12 w-12 p-3' />;
+    if (symbol === "USDC") return <img src="/USDC Token.svg" alt="USD" className='h-12 w-12 p-2' />;
+    return <span className='flex items-center justify-center h-12 w-12 bg-[var(--spanColor)]'>
+            <p>{symbol.slice(0, 4)}</p>
+           </span>
+}
 
   return (
     // Map igenom och printa Tokens

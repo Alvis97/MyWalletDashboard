@@ -2,6 +2,7 @@
 
 import { useWallet } from '@solana/wallet-adapter-react'
 import React, { use, useEffect, useState } from 'react'
+import { fetchTokens } from '../services/tokenService';
 import { useNetwork } from './networkContext';
 import { VscSettings } from 'react-icons/vsc';
 import { FaCircle, FaSquare } from 'react-icons/fa';
@@ -77,6 +78,8 @@ function TokenCard() {
       token.name?.toLowerCase().includes(search.toLowerCase())
      )
 
+   
+
   return (
     <div className='flex flex-col  h-full min-h-0 p-3 md:p-5'>
         
@@ -86,7 +89,7 @@ function TokenCard() {
           <div className='flex gap-2'>
           <p>Assets</p>
           ·
-          <p>$12345</p>
+          <p>${total.toFixed(2)}</p>
           </div>
           <button><VscSettings className='fill-[var(--purple)] h-5 w-5'/></button>
         </div>
@@ -105,9 +108,9 @@ function TokenCard() {
       </div>
 
       <div className='w-full flex flex-col gap-2'> 
-        <div className='glass-card flex gap-1 w-[100%] h-5'>
-          <div className='bg-sky-500 w-[50%] h-5'></div>
-          <div className='bg-sky-900 w-[50%] h-5'></div>
+        <div className='glass-card flex gap-0.5 w-full h-4 rounded-full overflow-hidden'>
+          <div className='bg-sky-500 h-full'></div>
+          <div className='bg-sky-900 h-full flex-1'></div>
         </div>
 
       <div className='flex gap-4'>
@@ -123,7 +126,7 @@ function TokenCard() {
       </div>
 
       <div className='glass-card w-full h-fit p-4 mt-4 mb-2'>
-        <div className='overscroll-auto flex flex-col'>
+        <div className='overscroll-y-auto flex flex-col'>
           {/* tokens (component) */}
           {filteredSearch.map(asset => (
           <TokenRow 
@@ -132,7 +135,7 @@ function TokenCard() {
            name={asset.name ?? "Unknown"} 
            amount={asset.amount} 
            price={asset.price} 
-           value={asset.value} 
+           totalValue={asset.totalValue} 
            change24h={asset.change24h}
            />
           ))}
