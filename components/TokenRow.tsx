@@ -5,11 +5,11 @@ type TokenRowProps = {
     name: string;
     amount: number;
     price: number | null;
-    totalValue: number;
+    value: number | null;
     change24h: number | null;
 };
 
-function TokenRow({ symbol, name, amount, price, totalValue, change24h}: TokenRowProps) {
+function TokenRow({ symbol, name, amount, price, value, change24h}: TokenRowProps) {
 
 function changeColor(change24h : number | null | undefined) {
    if (change24h === null) return "text-[var(--textColor)]";
@@ -39,7 +39,7 @@ function TokenIcon({symbol}: {symbol: string}) {
         </div>
 
         <div className='flex flex-col items-end justify-center w-full gap-1'>
-            <p className='font-bold text-sm'>{totalValue != null ? `$${totalValue.toFixed(2)}` : '-'}</p>
+            <p className='font-bold text-sm'>{value != null ? `$${value.toFixed(2)}` : '-'}</p>
             <p className={`${changeColor(change24h)} text-xs`}
             >
             {change24h !== null ? `${change24h.toFixed(2)} %` : "-"}

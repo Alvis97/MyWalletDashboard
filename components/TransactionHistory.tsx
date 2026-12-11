@@ -40,7 +40,6 @@ useEffect(() => {
     try {
       const txs = await fetchTransaction(publicKey, selectedNetwork);
       setTransactions(txs);
-      console.log("transaction resp: ", transactions[0]);
     } catch (err) {
       console.error(err);
     } finally {

@@ -1,7 +1,7 @@
 "use client"
 
-import { useWallet } from '@solana/wallet-adapter-react'
-import React, { use, useEffect, useState } from 'react'
+import { useWallet } from '@solana/wallet-adapter-react';
+import React, { use, useEffect, useState } from 'react';
 import { fetchTokens } from '../services/tokenService';
 import { useNetwork } from './networkContext';
 import { VscSettings } from 'react-icons/vsc';
@@ -13,6 +13,7 @@ import { Asset } from '@/lib/types';
 import { addPrices, getChange, getTotal } from '@/lib/portfolio';
 
 function TokenCard() {
+  console.log("TokenCard renderas"); 
 
   const { publicKey } = useWallet();
   const { selectedNetwork } = useNetwork();
@@ -26,6 +27,7 @@ function TokenCard() {
   const address = publicKey?.toBase58();
 
   useEffect(() => {
+    console.log("effect körs, address:", address);
 
     if (!address) return;
 
@@ -52,7 +54,9 @@ function TokenCard() {
         }
 
       } catch(err) {
+        console.error("Fel i load:", err); 
         if (!ignore) setError(true);
+        
 
       } finally {
         if (!ignore) setLoading(false)
@@ -78,7 +82,18 @@ function TokenCard() {
       token.name?.toLowerCase().includes(search.toLowerCase())
      )
 
+  const tokensValue = withPrices.map(token => token.value ?? 0); //Få en array med tokens values
+
+  const tokensTotalValue = tokensValue.reduce((sum, value) => sum + value, 0); 
+//Räkna ut procenten för varje token: tokenens totalValue / plånbokens total × 100.
    
+  const TokenProcentage = tokensValue.map(value => {
+      return value === 0 
+      ? "0"
+      : value / tokensTotalValue * 100;
+  })
+
+
 
   return (
     <div className='flex flex-col  h-full min-h-0 p-3 md:p-5'>
@@ -135,7 +150,7 @@ function TokenCard() {
            name={asset.name ?? "Unknown"} 
            amount={asset.amount} 
            price={asset.price} 
-           totalValue={asset.totalValue} 
+           value={asset.value} 
            change24h={asset.change24h}
            />
           ))}
