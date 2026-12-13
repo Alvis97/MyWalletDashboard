@@ -18,10 +18,12 @@ export function addPrices(assets: any[], prices: any) {
     })
 }
 
+//For all tokens together
  export function getTotal(assets: any[]) {
      return assets.reduce((sum, asset) => sum + asset.value, 0);
  }
 
+ 
 export function getChange(assets: any[]) {
   
     const totalNow = getTotal(assets);
