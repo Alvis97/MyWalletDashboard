@@ -22,7 +22,7 @@ export async function fetchTokens(address: string, network: string): Promise<Ass
   if (!response.ok) {
     throw new Error(`Failed to fetch tokens: ${response.status}`)
   }
-
+  
   return response.json();
 };
 

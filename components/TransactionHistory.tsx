@@ -13,7 +13,11 @@ import { MdOpenInNew } from 'react-icons/md';
 import { getSolscan } from '@/lib/solana';
 import { copyText } from '@/lib/clipboard';
 
-function TransactionHistory() {
+type transactionFilter = {
+   filterTsx: string;
+}
+
+function TransactionHistory({ filterTsx }: transactionFilter) {
 
 const {publicKey} = useWallet();
 const { selectedNetwork } = useNetwork();
@@ -22,6 +26,28 @@ const [ error, setError ] = useState(false);
 const [ loading, setLoading] = useState(true);
 const [ openTx, setOpenTx ] = useState<string | null>(null);
 const [ copiedTx, setCopiedTx ] = useState<string | null>(null);
+
+function handleFilter(tx: ParsedTransactionWithMeta) {
+  if (!publicKey) return false;
+
+  if (filterTsx === "all") {
+     return true;
+  }
+
+  const { type, status } = getTxInfo(tx, publicKey);
+
+  if (filterTsx === "failed") {
+     return status === "Failed";
+  } 
+  if (filterTsx === "received") {
+      //TODO: Add airdrop
+      return type === "Deposit";
+  } 
+  if (filterTsx === "sent") {
+      return type === "Withdraw" && status === "Completed";
+  }
+  return true;
+}
 
 const handleCopy = async (signature: string) => {
     await copyText(signature);
@@ -53,7 +79,7 @@ useEffect(() => {
 if (!publicKey) return null;
 
 if (error) {
-  return <p>Something went wrong</p>
+  return <p className='w-full p-2 flex item-left text-[var(--foreground)]/40'>Something went wrong</p>
 }
 
 if (loading) {
@@ -70,20 +96,22 @@ if (loading) {
     );
 }
 
-if (transactions.length === 0) {
-  return <p>No transactions</p>
+const filterd = transactions.filter(tx => handleFilter(tx));   
+const dates = [... new Set(filterd.map(tx => getDateLabel(tx.blockTime)))];
+
+if (filterd.length === 0) {
+  return <p className='w-full p-2 flex item-left text-[var(--foreground)]/40'>No transactions</p>
 }
 
-const dates = [... new Set(transactions.map(tx => getDateLabel(tx.blockTime)))];
-        
 return (
   <div>
     {dates.map(date => (
       <section key={date} className='flex flex-col items-start pt-3'>
        <h3 className='opacity-50'>{date}</h3>
        <div className='w-full'>
-        {transactions
+        {filterd
         .filter(tx => getDateLabel(tx.blockTime) === date)
+    
         .map(tx => {
           const signature = tx.transaction.signatures[0];
           const croppedSignature = signature.slice(0, 4) + "..." +  signature.slice(-4);

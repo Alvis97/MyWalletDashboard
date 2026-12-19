@@ -107,13 +107,13 @@ h2,h3,h4{
 
 @layer components{
   .btn-square {
-    background-color: #1e1e1e;
     @apply 
     flex items-center justify-center 
     h-14 w-14 rounded-xl text-xs
     border border-[var(--purple)]
     drop-shadow-xl drop-shadow-stone-900
     cursor-pointer transition duration-300
+
     hover:bg-[var(--hoverColor)] hover:scale-[1.02]
   }
 }
