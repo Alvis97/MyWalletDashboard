@@ -35,3 +35,27 @@ export function getTxInfo(tx: ParsedTransactionWithMeta, publicKey: PublicKey){
         transactionFee
     }
 }
+
+
+export function filterTransactions(tx: ParsedTransactionWithMeta, publicKey: PublicKey, filterTsx: string) {
+    if(!publicKey) return;
+
+    if(filterTsx === "Failed") {
+        return true;
+    }
+
+    const { type, status } = getTxInfo(tx, publicKey);
+
+    if (filterTsx === "failed") {
+        return status === "Failed";
+    }
+    if (filterTsx === "received") {
+        return type === "Deposit";
+    }
+    if (filterTsx === "sent") {
+        return type === "Withdraw" && status === "Completed";
+    }
+
+    return true;
+
+}

@@ -6,7 +6,7 @@ import React, { useEffect, useState } from 'react'
 import { useNetwork } from './networkContext';
 import { fetchTransaction } from '@/services/transactionService';
 import { getDateLabel, shortenAddress } from '@/lib/format';
-import { getTxInfo } from '@/lib/transactions';
+import { filterTransactions, getTxInfo } from '@/lib/transactions';
 import { IoIosArrowDropdown, IoMdCopy } from "react-icons/io";
 import { LuArrowDownLeft, LuArrowUpRight } from 'react-icons/lu';
 import { MdOpenInNew } from 'react-icons/md';
@@ -15,9 +15,10 @@ import { copyText } from '@/lib/clipboard';
 
 type transactionFilter = {
    filterTsx: string;
+   setTotalTsx?: (count: number) => void;
 }
 
-function TransactionHistory({ filterTsx }: transactionFilter) {
+function TransactionHistory({ filterTsx, setTotalTsx }: transactionFilter) {
 
 const {publicKey} = useWallet();
 const { selectedNetwork } = useNetwork();
@@ -27,27 +28,6 @@ const [ loading, setLoading] = useState(true);
 const [ openTx, setOpenTx ] = useState<string | null>(null);
 const [ copiedTx, setCopiedTx ] = useState<string | null>(null);
 
-function handleFilter(tx: ParsedTransactionWithMeta) {
-  if (!publicKey) return false;
-
-  if (filterTsx === "all") {
-     return true;
-  }
-
-  const { type, status } = getTxInfo(tx, publicKey);
-
-  if (filterTsx === "failed") {
-     return status === "Failed";
-  } 
-  if (filterTsx === "received") {
-      //TODO: Add airdrop
-      return type === "Deposit";
-  } 
-  if (filterTsx === "sent") {
-      return type === "Withdraw" && status === "Completed";
-  }
-  return true;
-}
 
 const handleCopy = async (signature: string) => {
     await copyText(signature);
@@ -66,6 +46,7 @@ useEffect(() => {
     try {
       const txs = await fetchTransaction(publicKey, selectedNetwork);
       setTransactions(txs);
+  
     } catch (err) {
       console.error(err);
     } finally {
@@ -96,7 +77,8 @@ if (loading) {
     );
 }
 
-const filterd = transactions.filter(tx => handleFilter(tx));   
+setTotalTsx?.(transactions.length);
+const filterd = transactions.filter(tx => filterTransactions(tx, publicKey, filterTsx));  
 const dates = [... new Set(filterd.map(tx => getDateLabel(tx.blockTime)))];
 
 if (filterd.length === 0) {

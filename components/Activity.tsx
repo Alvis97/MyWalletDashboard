@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useEffect, useState } from 'react'
+import React, { SetStateAction, useEffect, useState } from 'react'
 import TransactionHistory from './TransactionHistory'
 import { useNetwork } from './networkContext'
 import { useWallet } from '@solana/wallet-adapter-react';
@@ -8,42 +8,14 @@ import { fetchTransaction } from '@/services/transactionService';
 import { ParsedTransactionWithMeta } from '@solana/web3.js';
 
 function Activity() {
-    const { selectedNetwork } = useNetwork();
-    const { publicKey } = useWallet(); 
     const [ activeBtn, setActiveBtn ] = useState("all");
-    const [ loading, setLoading ] = useState(true);
-    const [ error, setError ] = useState(false);
-    const [ transaction, setTransactions ] = useState<ParsedTransactionWithMeta[]>([])
-
-    useEffect(() => {
-        if (!publicKey) return
-
-        setTransactions([]);
-        setLoading(true);
-        setError(false);
-
-        const load = async () => {
-            try{
-                const tsx = await fetchTransaction(publicKey, selectedNetwork);
-                setTransactions(tsx);
-            } catch(err){
-                console.error(err);
-            } finally {
-                setLoading(false);
-            }
-        }
-        load();
-    }, [selectedNetwork, publicKey])
-
-    if (error) {
-        return <p>Something went wrong</p>
-    }
+    const [ tsxCount, setTsxCount ] = useState(0);
 
   return (
     <div className='flex flex-col h-full min-h-0 gap-5 p-3 md:p-5'>
         <div className='w-full text-left'>
         <h1>Activity</h1>
-        <p className='text-[var(--foreground)]/60'>{transaction.length} transactions</p>
+        <p className='text-[var(--foreground)]/60'>{tsxCount} transactions</p>
         </div>
 
         <div className='flex w-full justify-evenly'>
@@ -58,6 +30,7 @@ function Activity() {
 
             <TransactionHistory 
             filterTsx={activeBtn}
+            setTotalTsx={setTsxCount}
             />
            </div>
         </div>
