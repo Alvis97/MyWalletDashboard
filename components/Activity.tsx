@@ -19,10 +19,10 @@ function Activity() {
         </div>
 
         <div className='flex w-full justify-evenly'>
-            <button onClick={() => setActiveBtn("all")} className={`${activeBtn === "all" ? "bg-[var(--purple)]/60" : "bg-[#1e1e1e]"} btn-square`}>All</button>
-            <button onClick={() => setActiveBtn("sent")} className={`${activeBtn === "sent" ? "bg-[var(--purple)]/60" : "bg-[#1e1e1e]"} btn-square`}>Sent</button>
-            <button onClick={() => setActiveBtn("received")} className={`${activeBtn === "received" ? "bg-[var(--purple)]/60" : "bg-[#1e1e1e]"} btn-square`}>Received</button>
-            <button onClick={() => setActiveBtn("failed")} className={`${activeBtn === "failed" ? "bg-[var(--purple)]/60" : "bg-[#1e1e1e]"} btn-square`}>Failed</button>
+            <button onClick={() => setActiveBtn("all")} className={`${activeBtn === "all" ? "bg-[var(--purple)]/60" : "bg-[#1e1e1e]"} btn-base`}>All</button>
+            <button onClick={() => setActiveBtn("sent")} className={`${activeBtn === "sent" ? "bg-[var(--purple)]/60" : "bg-[#1e1e1e]"} btn-base`}>Sent</button>
+            <button onClick={() => setActiveBtn("received")} className={`${activeBtn === "received" ? "bg-[var(--purple)]/60" : "bg-[#1e1e1e]"} btn-base`}>Received</button>
+            <button onClick={() => setActiveBtn("failed")} className={`${activeBtn === "failed" ? "bg-[var(--purple)]/60" : "bg-[#1e1e1e]"} btn-base`}>Failed</button>
         </div>
 
         <div className='glass-card p-2 pb-7 pt-3 flex flex-col flex-1 min-h-0 md:p-5'>
