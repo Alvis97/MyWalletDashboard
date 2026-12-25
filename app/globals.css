@@ -98,7 +98,8 @@ h2,h3,h4{
   .btn-base {
     @apply 
     inline-flex items-center justify-center gap-2
-    h-12 min-w-30 px-3 rounded-full text-xs
+    py-3 px-5 min-w-10 rounded-full text-xs
+    font-bold
     bg-[var(--background)] border border-[var(--purple)]
     cursor-pointer transition duration-300
     hover:bg-[var(--hoverColor)] hover:scale-[1.02]
@@ -107,13 +108,13 @@ h2,h3,h4{
 
 @layer components{
   .btn-square {
-    background-color: #1e1e1e;
     @apply 
     flex items-center justify-center 
     h-14 w-14 rounded-xl text-xs
     border border-[var(--purple)]
     drop-shadow-xl drop-shadow-stone-900
     cursor-pointer transition duration-300
+
     hover:bg-[var(--hoverColor)] hover:scale-[1.02]
   }
 }
@@ -172,7 +173,7 @@ border-radius: 14px;
 }
 
 .wallet-adapter-button.wallet-adapter-button-trigger {
-  @apply flex items-center justify-center rounded-full transition-all duration-300 px-3 h-12 w-35 text-sm font-medium border border-[var(--purple)] hover:bg-[var(--hoverColor)];
+  @apply flex items-center justify-center py-3 px-5 rounded-full transition-all duration-300 px-3 h-12 w-35 text-sm font-medium border border-[var(--purple)] hover:bg-[var(--hoverColor)];
   color: var(--foreground) !important;
   background: var(--background);
 }

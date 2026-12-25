@@ -6,6 +6,7 @@ import WalletInfoCard from './WalletInfoCard';
 import TokenCard from './TokenCard';
 import NFTcard from './NFTcard';
 import { useWallet } from '@solana/wallet-adapter-react';
+import Activity from './Activity';
 
 function Carusell() {
 const [currentCard, setCurrentCard] = useState<"Home" | "Tokens" | "Activity" | "NFT">("Home");
@@ -70,7 +71,7 @@ if (!publicKey) {
 
             <div
             className='min-w-full h-full p-0 text-center'>
-              <p>Activity</p>
+              <Activity/>
             </div>
 
             <div
