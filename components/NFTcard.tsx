@@ -7,15 +7,13 @@ import NftGallery from './NftGallery'
 function NFTcard() {
 
   return (
-    <div className='flex flex-col justify-between h-full min-h-0 p-4 md:p-5'>
-        <div className='w-full flex justify-end'>
-            <Image size={30}/>
-        </div>
-        <div className='flex flex-col flex-1 justify-end text-left p-3 pb-6 pt-7 w-full pb-4 px-2 md:pb-5 md:pt-10 md:px-0'>
-            <h2 className='text-2xl md:text-4xl'>NFTs</h2>
+    <div className='flex flex-col h-full min-h-0 gap-5 p-3 md:p-5'>
+        <div className='flex flex-col justify-end text-left w-full pb-4 px-2 md:pb-5 md:pt-10 md:px-0'>
+            <h1>NFTs</h1>
+            <p className='text-[var(--foreground)]/60'>Total Items</p>
         </div>
 
-        <div className='flex h-[70%]  min-h-0 overflow-y-auto'>
+        <div className='flex flex-1 h-[80%] min-h-0 overflow-y-auto'>
             <NftGallery/>
         </div>
     </div>
