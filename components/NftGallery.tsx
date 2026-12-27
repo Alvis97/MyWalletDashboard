@@ -88,8 +88,8 @@ function NftGallery() {
                 <li key={id} className={open ? "col-span-2" : ""}>
                 <div 
                     onClick={() => { setSelectedNft(open ? null : nft); }}
-                    className={`${open ? "flex-row items-start gap-3" : "flex-col items-start w-32 gap-1"} 
-                    flex justify-between items-center h-fit glass-card !rounded-2xl p-3 m-2 cursor-pointer
+                    className={`${open ? "flex-row gap-3" : "flex-col  w-32 gap-1"} 
+                    flex justify-between items-center h-fit glass-card !rounded-2xl p-2 m-2 cursor-pointer
                     transition-all duration-200`}
                 >
                    <div className='w-26 h-26 shrink-0 overflow-hidden rounded-xl'>
@@ -104,20 +104,32 @@ function NftGallery() {
 
            {open && (
         <div className="flex flex-col items-start gap-1 min-w-0 text-left">
-          <p className="text-base font-bold">{nft.content?.metadata?.name ?? "Unnamed"}</p>
-          <p className="text-xs opacity-60">{id.slice(0, 4) + "..." + id.slice(-4)}</p>
-          {nft.content?.metadata?.description && (
+            <p className="text-base font-bold">{nft.content?.metadata?.name ?? "Unnamed"}</p>
+              {nft.content?.metadata?.description && (
             <p className="text-xs opacity-80 line-clamp-3">{nft.content.metadata.description}</p>
           )}
-          <a
-            href={explorerUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()}
-            className="flex items-center gap-1 text-xs text-[var(--purple)] mt-1"
-          >
+            <div className='flex flex-col w-full mt-1'>
+                <span className='flex justify-between items-center p-0'>
+                    <p className='text-xs'>Mint</p>
+                    <p className="text-xs opacity-60">{id.slice(0, 4) + "..." + id.slice(-4)}</p>
+                </span>
+                <span className='flex justify-between items-center p-0'>
+                    <p className='text-xs'>Explorer</p>
+                    <a
+                        href={explorerUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="flex items-center gap-1 text-xs text-[var(--purple)]"
+                    >
             Open <MdOpenInNew />
           </a>
+                </span>
+
+            </div>
+          
+          
+        
         </div>
       )}
 

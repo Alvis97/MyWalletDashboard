@@ -11,7 +11,7 @@ function ImageWithSkeleton({ src }: { src: string }) {
       )}
       <img 
       src={resolveUrl(src)}
-      className={`h-[100px] w-[100px] rounded-lg object-cover ${loaded ? 'block' : 'hidden'}`}
+      className={`h-[110px] w-[110px] rounded-lg object-cover ${loaded ? 'block' : 'hidden'}`}
       alt="NFT image"
       onLoad={() => setLoaded(true)}
       onError={(e) => {
