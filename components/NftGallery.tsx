@@ -7,11 +7,13 @@ import { PublicKey } from '@solana/web3.js';
 import { useWallet } from '@solana/wallet-adapter-react';
 import { useNetwork } from './networkContext';
 import { resolveUrl } from '@/utils/resolveUrl';
+import { MdOpenInNew } from 'react-icons/md';
+import { BsStars } from 'react-icons/bs';
+import TestNft from './TestNft';
 
 function NftGallery() {
     const { publicKey } = useWallet();
     const { selectedNetwork } = useNetwork();
-    const [modalVisible, setModalVisible] = useState(false);
     const [nfts, setNfts] = useState([]);
     const [selectedNft, setSelectedNft] = useState<any>(null);
     const [loading, setLoading ] = useState(true); 
@@ -28,7 +30,8 @@ function NftGallery() {
         const address = publicKey.toBase58();
 
          fetchNFTs(address, selectedNetwork)
-          .then((data) => setNfts(data))
+          .then((data) => setNfts(data)) 
+          
             .catch((err) => {
                 console.error(err);
                 setError(true)
@@ -43,41 +46,14 @@ function NftGallery() {
         </div>
     }
 
-
   return (
-    <div className='flex flex-wrap gap-4'>
+    <div className='flex flex-wrap w-full p-1 gap-1'> 
+    
+    { selectedNetwork === "Devnet" && (
+        <TestNft/>
+    )}
 
-     {modalVisible && (
-    // backdrop
-    <div 
-        className='fixed inset-0 bg-black/50 flex items-center justify-center z-50'
-        onClick={() => setModalVisible(false)}
-    >
-        {/* modal box */}
-        <div 
-            className='bg-[#e0e5ec] dark:bg-[#909090] rounded-2xl p-6 pt-2 w-[350px] h-fit shadow-xl/30 md:w-[450px]'
-            onClick={(e) => e.stopPropagation()}  
-        >
-            <button 
-                className='float-right cursor-pointer text-gray-500 mb-1  hover:text-black dark:text-olive-900'
-                onClick={() => setModalVisible(false)}
-            >✕</button>
 
-            <img 
-                src={resolveUrl(selectedNft?.content?.files[0]?.uri)} 
-                alt="NFT" 
-                className='w-full rounded-xl mb-4'
-                   onError={(e) => {
-                        e.currentTarget.src = '/placeholder.png'
-                        e.currentTarget.onerror = null
-                    }}
-            />
-            <h2 className='text-xl font-bold mb-1 dark:text-black'>{selectedNft?.content?.metadata?.name}</h2>
-            <p className='text-xs text-gray-400 dark:text-olive-900 mb-2 w-[250px] truncate m-auto'>{selectedNft?.id}</p>
-            <p className='text-sm text-gray-600 dark:text-neutral-600 '>{selectedNft?.content?.metadata?.description}</p>
-        </div>
-    </div>
-)}
         
         {/* nft card */}
         <ul className='flex flex-wrap gap-4 list-none p-0 m-0 justify-center md:justify-between'>
@@ -106,18 +82,66 @@ function NftGallery() {
             </li>
         ) : (
         <>
-              {nfts.map((nft: any) => (
-            <li key={nft.id}>
+              {nfts.map((nft: any) => {
+                const id = nft.id;
+                const open = selectedNft?.id === nft.id;
+                const nftInfo = nft.content?.metadata;
+
+                const cluster = selectedNetwork === "devnet" ? "?cluster=devnet" : "";
+                const explorerUrl = `https://explorer.solana.com/address/${nft.id}${cluster}`;
+                return (
+                <li key={id} className={open ? "col-span-2" : ""}>
                 <div 
-                    onClick={() => { setModalVisible(true); setSelectedNft(nft); }}
-                    className='flex flex-col justify-between items-start h-[270px] w-[250px] bg-white dark:bg-[#606060] p-4 m-5 rounded-sm text-black hover:scale-105 transition-transform duration-200 cursor-pointer'
+                    onClick={() => { setSelectedNft(open ? null : nft); }}
+                    className={`${open ? "flex-row gap-3" : "flex-col  w-32 gap-1"} 
+                    flex justify-between items-center h-fit glass-card !rounded-2xl p-2 m-2 cursor-pointer
+                    transition-all duration-200`}
                 >
-                   
+                   <div className='w-26 h-26 shrink-0 overflow-hidden rounded-xl'>
                     <ImageWithSkeleton src={nft.content?.files?.[0]?.uri} />
-                    <span>{nft.content?.metadata?.name}</span>
+                   </div>
+
+   {!open && (
+        <p className="text-sm font-bold truncate w-full text-left">
+          {nft.content?.metadata?.name ?? "Unnamed"}
+        </p>
+      )}
+
+           {open && (
+        <div className="flex flex-col items-start gap-1 min-w-0 text-left">
+            <p className="text-base font-bold">{nft.content?.metadata?.name ?? "Unnamed"}</p>
+              {nft.content?.metadata?.description && (
+            <p className="text-xs opacity-80 line-clamp-3">{nft.content.metadata.description}</p>
+          )}
+            <div className='flex flex-col w-full mt-1'>
+                <span className='flex justify-between items-center p-0'>
+                    <p className='text-xs'>Mint</p>
+                    <p className="text-xs opacity-60">{id.slice(0, 4) + "..." + id.slice(-4)}</p>
+                </span>
+                <span className='flex justify-between items-center p-0'>
+                    <p className='text-xs'>Explorer</p>
+                    <a
+                        href={explorerUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="flex items-center gap-1 text-xs text-[var(--purple)]"
+                    >
+            Open <MdOpenInNew />
+          </a>
+                </span>
+
+            </div>
+          
+          
+        
+        </div>
+      )}
+
                 </div>
             </li>    
-            ))}  
+            )}
+            )}  
         </>
     )}
 

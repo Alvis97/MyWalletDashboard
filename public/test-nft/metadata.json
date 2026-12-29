@@ -1,0 +1,6 @@
+{
+    "name": "Test NFT",
+    "symbol": "TEST",
+    "description": "A test NFT minted on devnet",
+    "image": "https://my-wallet-dashboard-mu.vercel.app/test-nft/PlaceholderImg.svg"
+}
