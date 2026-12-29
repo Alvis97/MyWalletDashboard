@@ -8,6 +8,8 @@ import { useWallet } from '@solana/wallet-adapter-react';
 import { useNetwork } from './networkContext';
 import { resolveUrl } from '@/utils/resolveUrl';
 import { MdOpenInNew } from 'react-icons/md';
+import { BsStars } from 'react-icons/bs';
+import TestNft from './TestNft';
 
 function NftGallery() {
     const { publicKey } = useWallet();
@@ -37,8 +39,6 @@ function NftGallery() {
             .finally(() => setLoading(false));
     }, [publicKey, selectedNetwork]);
 
-    console.log("Nfts ", nfts);
-
     if (error) {
         <div className='flex flex-wrap gap-4 justify-center'>
             <p>Something went wrong, <br/>
@@ -46,9 +46,14 @@ function NftGallery() {
         </div>
     }
 
-
   return (
     <div className='flex flex-wrap w-full p-1 gap-1'> 
+    
+    { selectedNetwork === "Devnet" && (
+        <TestNft/>
+    )}
+
+
         
         {/* nft card */}
         <ul className='flex flex-wrap gap-4 list-none p-0 m-0 justify-center md:justify-between'>
