@@ -10,6 +10,8 @@ import { LuSend } from 'react-icons/lu';
 import { MdCallReceived, MdOutlineWaterDrop } from 'react-icons/md';
 import { Asset } from '@/lib/types';
 import { getChange, getTotal, addPrices } from '@/lib/portfolio';
+import Receive from './Receive';
+import Airdrop from './Airdrop';
 
 function WalletInfoCard() {
 
@@ -106,20 +108,17 @@ function WalletInfoCard() {
             </div>
 
             <div className='flex justify-between md:gap-4 xl:gap-7'>
-                <div className='flex flex-col items-center justify-between gap-2'>
-                    <button className='btn-square bg-[var(--purple)]'><LuSend className='h-5 w-5'/></button>
-                    <p>Send</p>
-                </div>
+              
 
                 <div className='flex flex-col items-center justify-between gap-2'>
-                    <button className='btn-square '><MdCallReceived className='h-5 w-5 fill-[var(--purple)]'/></button>
-                    <p>Receive</p>
+                    <Receive/>
                 </div>
 
+                {selectedNetwork === "Devnet" && (
                 <div className='flex flex-col items-center justify-between gap-2'>
-                    <button className='btn-square'><MdOutlineWaterDrop className='h-5 w-5 fill-[var(--purple)]'/></button>
-                    <p>Airdrop</p>
+                    <Airdrop/>
                 </div> 
+                )}
             </div>
         </div>
 
