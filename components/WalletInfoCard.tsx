@@ -11,6 +11,7 @@ import { MdCallReceived, MdOutlineWaterDrop } from 'react-icons/md';
 import { Asset } from '@/lib/types';
 import { getChange, getTotal, addPrices } from '@/lib/portfolio';
 import Receive from './Receive';
+import Airdrop from './Airdrop';
 
 function WalletInfoCard() {
 
@@ -113,10 +114,11 @@ function WalletInfoCard() {
                     <Receive/>
                 </div>
 
+                {selectedNetwork === "Devnet" && (
                 <div className='flex flex-col items-center justify-between gap-2'>
-                    <button className='btn-square'><MdOutlineWaterDrop className='h-5 w-5 fill-[var(--purple)]'/></button>
-                    <p>Airdrop</p>
+                    <Airdrop/>
                 </div> 
+                )}
             </div>
         </div>
 

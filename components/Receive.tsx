@@ -27,7 +27,7 @@ function Receive() {
     <button
         onClick={copieAdress}
         className='flex flex-col justify-between items-center gap-2'>
-        <span className="flex items-center justify-center p-3 border border-[var(--purple)] rounded-xl">
+        <span className="flex items-center justify-center p-3 border border-[var(--purple)] rounded-xl hover:bg-[var(--purple)]/20">
             <MdCallReceived className="h-6 w-6 fill-[var(--purple)]" />
         </span>
         Receive
